@@ -1,0 +1,912 @@
+@{
+    ViewData["Title"] = "İş Veren Paneli";
+    var ilanlarim = ViewBag.Ilanlarim as List<FreelanceMarket.Models.IsIlanModel> ?? new List<FreelanceMarket.Models.IsIlanModel>();
+    var aldigimTeklifler = ViewBag.AldigimTeklifler as List<FreelanceMarket.Models.TeklifModel> ?? new List<FreelanceMarket.Models.TeklifModel>();
+    var kullaniciBilgileri = ViewBag.KullaniciBilgileri;
+    var bakiye = ViewBag.Bakiye;
+}
+
+<style>
+    body {
+        background: #1a1a1a;
+        color: #fff;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    .container {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    /* Sol Menü Stilleri */
+    .left-menu {
+        width: 250px;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 20px;
+        border-right: 2px solid rgba(167, 205, 138, 0.5);
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        overflow-y: auto;
+        z-index: 1000;
+        box-sizing: border-box;
+    }
+
+    .menu-item {
+        display: block;
+        padding: 15px;
+        margin: 10px 0;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        background: rgba(167, 205, 138, 0.1);
+        border: 1px solid rgba(167, 205, 138, 0.2);
+        cursor: pointer;
+    }
+
+    .menu-item:hover, .menu-item.active {
+        background: rgba(167, 205, 138, 0.3);
+        transform: translateX(10px);
+    }
+
+    .logout-btn {
+        background: rgba(220, 53, 69, 0.2);
+        border: 1px solid rgba(220, 53, 69, 0.5);
+        color: #dc3545;
+        margin-top: auto;
+    }
+
+    .logout-btn:hover {
+        background: rgba(220, 53, 69, 0.3);
+        color: #fff;
+    }
+
+    /* Ana İçerik Stilleri */
+    .main-content {
+        margin-left: 280px;
+        padding: 30px;
+        flex: 1;
+        margin-top: 0;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+
+    .content-section {
+        display: none;
+        margin-bottom: 30px;
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    .section-title {
+        color: rgb(167, 205, 138);
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+    }
+
+    /* İlan Kartları */
+    .job-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(167, 205, 138, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .job-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .job-title {
+        color: rgb(167, 205, 138);
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+    }
+
+    .job-details {
+        color: #ccc;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+
+    .job-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(167, 205, 138, 0.2);
+    }
+
+    .job-price {
+        color: rgb(211, 224, 26);
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .job-location {
+        color: #aaa;
+        font-size: 0.9rem;
+    }
+
+    .job-date {
+        color: #888;
+        font-size: 0.8rem;
+    }
+
+    .job-status {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    .job-status.aktif {
+        background: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+    }
+
+    .job-status.pasif {
+        background: rgba(108, 117, 125, 0.2);
+        color: #6c757d;
+    }
+
+    /* Teklif Kartları */
+    .teklif-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(167, 205, 138, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .teklif-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .teklif-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .teklif-freelancer {
+        color: rgb(167, 205, 138);
+        font-weight: bold;
+    }
+
+    .teklif-status {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    .teklif-status.beklemede {
+        background: rgba(255, 193, 7, 0.2);
+        color: #ffc107;
+    }
+
+    .teklif-status.kabul {
+        background: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+    }
+
+    .teklif-status.red {
+        background: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+    }
+
+    .teklif-price {
+        color: rgb(211, 224, 26);
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .teklif-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .btn-accept {
+        background: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+        border: 1px solid #28a745;
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-accept:hover {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-reject {
+        background: rgba(220, 53, 69, 0.2);
+        color: #dc3545;
+        border: 1px solid #dc3545;
+        padding: 8px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-reject:hover {
+        background: #dc3545;
+        color: white;
+    }
+
+    /* Profil Formu */
+    .profile-form {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 30px;
+        border: 1px solid rgba(167, 205, 138, 0.2);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        color: rgb(167, 205, 138);
+        font-weight: bold;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(167, 205, 138, 0.3);
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        font-size: 1rem;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: rgb(167, 205, 138);
+        box-shadow: 0 0 0 2px rgba(167, 205, 138, 0.2);
+    }
+
+    .btn-save {
+        background: rgb(167, 205, 138);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-save:hover {
+        background: rgb(211, 224, 26);
+        transform: translateY(-2px);
+    }
+
+    /* Bakiye Kartı */
+    .balance-card {
+        background: linear-gradient(135deg, rgba(167, 205, 138, 0.2), rgba(211, 224, 26, 0.2));
+        border-radius: 20px;
+        padding: 40px;
+        text-align: center;
+        border: 2px solid rgba(167, 205, 138, 0.3);
+    }
+
+    .balance-amount {
+        font-size: 3rem;
+        font-weight: bold;
+        color: rgb(211, 224, 26);
+        margin-bottom: 20px;
+    }
+
+    .balance-label {
+        color: rgb(167, 205, 138);
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+    }
+
+    .balance-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .btn-balance {
+        padding: 12px 25px;
+        border-radius: 25px;
+        border: none;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-deposit {
+        background: rgb(167, 205, 138);
+        color: white;
+    }
+
+    .btn-withdraw {
+        background: rgba(255, 255, 255, 0.1);
+        color: rgb(167, 205, 138);
+        border: 1px solid rgb(167, 205, 138);
+    }
+
+    .btn-balance:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    /* İlan Verme Formu */
+    .ilan-form {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 30px;
+        border: 1px solid rgba(167, 205, 138, 0.2);
+        margin-bottom: 30px;
+    }
+
+    .form-title {
+        color: rgb(167, 205, 138);
+        font-size: 1.3rem;
+        margin-bottom: 20px;
+    }
+
+    .btn-publish {
+        background: rgb(167, 205, 138);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1.1rem;
+    }
+
+    .btn-publish:hover {
+        background: rgb(211, 224, 26);
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="container">
+    <!-- Sol Menü -->
+    <div class="left-menu">
+        <a href="#" class="menu-item active" onclick="showSection('ilanlarim')">İlanlarım</a>
+        <a href="#" class="menu-item" onclick="showSection('aldigim-teklifler')">Aldığım Teklifler</a>
+        <a href="#" class="menu-item" onclick="showSection('profil')">Profil</a>
+        <a href="#" class="menu-item" onclick="showSection('bakiye')">Bakiye</a>
+        <a href="/Hesap/Logout" class="menu-item logout-btn">Çıkış Yap</a>
+    </div>
+
+    <!-- Ana İçerik -->
+    <div class="main-content">
+        <!-- İlanlarım Bölümü -->
+        <div id="ilanlarim" class="content-section active">
+            <h2 class="section-title">İlanlarım</h2>
+            
+            <!-- Yeni İlan Ver Butonu -->
+            <div style="margin-bottom: 30px;">
+                <button class="btn-publish" onclick="showIlanForm()" style="background: rgb(211, 224, 26);">
+                    ➕ Yeni İlan Ver
+                </button>
+            </div>
+
+            <!-- İlan Verme Formu (Başlangıçta gizli) -->
+            <div id="ilanForm" class="ilan-form" style="display: none;">
+                <h3 class="form-title">Yeni İlan Ver</h3>
+                <div class="form-group">
+                    <label class="form-label">İlan Başlığı</label>
+                    <input type="text" class="form-control" id="ilanBaslik" placeholder="İlan başlığını girin">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Kategori</label>
+                    <select class="form-control" id="ilanKategori">
+                        <option value="">Kategori seçin</option>
+                        <option value="Boyacılık">Boyacılık</option>
+                        <option value="Yazılım">Yazılım</option>
+                        <option value="Aşçılık">Aşçılık</option>
+                        <option value="Temizlik">Temizlik</option>
+                        <option value="Nakliyat">Nakliyat</option>
+                        <option value="Bahçe Bakımı">Bahçe Bakımı</option>
+                        <option value="Elektrik">Elektrik</option>
+                        <option value="Su Tesisatı">Su Tesisatı</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Açıklama</label>
+                    <textarea class="form-control" id="ilanAciklama" rows="4" placeholder="İlan detaylarını girin"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Konum</label>
+                    <input type="text" class="form-control" id="ilanKonum" placeholder="İş yapılacak konum">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Bütçe (₺)</label>
+                    <input type="number" class="form-control" id="ilanFiyat" placeholder="Bütçe miktarı">
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-publish" onclick="ilanVer()">İlanı Yayınla</button>
+                    <button class="btn-save" onclick="hideIlanForm()" style="background: #666;">İptal</button>
+                </div>
+            </div>
+
+            <!-- Mevcut İlanlar -->
+            @if (ilanlarim.Count > 0)
+            {
+                <h3 style="color: rgb(167, 205, 138); margin: 30px 0 20px 0;">Mevcut İlanlarım</h3>
+                @foreach (var ilan in ilanlarim)
+                {
+                    <div class="job-card" id="ilanCard_@ilan.Id">
+                        <div class="job-title">@ilan.Baslik</div>
+                        <div class="job-details">
+                            <p>@ilan.Aciklama</p>
+                            <p><strong>Kategori:</strong> @ilan.Kategori</p>
+                        </div>
+                        <div class="job-meta">
+                            <div class="job-price">₺@ilan.Fiyat.ToString("N0")</div>
+                            <div class="job-location">📍 @ilan.Konum</div>
+                            <div class="job-status @(ilan.Aktif ? "aktif" : "pasif")">@(ilan.Aktif ? "Aktif" : "Pasif")</div>
+                            <div class="job-date">📅 @ilan.Tarih.ToString("dd.MM.yyyy")</div>
+                        </div>
+                        <div class="teklif-actions" style="margin-top:10px;">
+                            <button class="btn-save" onclick="showIlanEdit(@ilan.Id, '@System.Web.HttpUtility.JavaScriptStringEncode(ilan.Baslik)', '@System.Web.HttpUtility.JavaScriptStringEncode(ilan.Aciklama)', '@System.Web.HttpUtility.JavaScriptStringEncode(ilan.Kategori)', '@System.Web.HttpUtility.JavaScriptStringEncode(ilan.Konum)', @ilan.Fiyat, @ilan.Aktif.ToString().ToLower())">Düzenle</button>
+                            <button class="btn-reject" onclick="ilanSil(@ilan.Id)">Sil</button>
+                        </div>
+                    </div>
+                    <div id="ilanEdit_@ilan.Id" style="display:none; margin-top:10px;">
+                        <input type="text" class="form-control" id="editIlanBaslik_@ilan.Id" value="@ilan.Baslik" placeholder="Başlık">
+                        <input type="text" class="form-control" id="editIlanAciklama_@ilan.Id" value="@ilan.Aciklama" placeholder="Açıklama" style="margin-top:5px;">
+                        <select class="form-control" id="editIlanKategori_@ilan.Id" style="margin-top:5px;">
+                            <option value="">Kategori seçin</option>
+                            <option value="Boyacılık" selected="@(ilan.Kategori == "Boyacılık" ? "selected" : null)">Boyacılık</option>
+                            <option value="Yazılım" selected="@(ilan.Kategori == "Yazılım" ? "selected" : null)">Yazılım</option>
+                            <option value="Aşçılık" selected="@(ilan.Kategori == "Aşçılık" ? "selected" : null)">Aşçılık</option>
+                            <option value="Temizlik" selected="@(ilan.Kategori == "Temizlik" ? "selected" : null)">Temizlik</option>
+                            <option value="Nakliyat" selected="@(ilan.Kategori == "Nakliyat" ? "selected" : null)">Nakliyat</option>
+                            <option value="Bahçe Bakımı" selected="@(ilan.Kategori == "Bahçe Bakımı" ? "selected" : null)">Bahçe Bakımı</option>
+                            <option value="Elektrik" selected="@(ilan.Kategori == "Elektrik" ? "selected" : null)">Elektrik</option>
+                            <option value="Su Tesisatı" selected="@(ilan.Kategori == "Su Tesisatı" ? "selected" : null)">Su Tesisatı</option>
+                        </select>
+                        <input type="text" class="form-control" id="editIlanKonum_@ilan.Id" value="@ilan.Konum" placeholder="Konum" style="margin-top:5px;">
+                        <input type="number" class="form-control" id="editIlanFiyat_@ilan.Id" value="@ilan.Fiyat" placeholder="Fiyat" style="margin-top:5px;">
+                        <select class="form-control" id="editIlanAktif_@ilan.Id" style="margin-top:5px;">
+                            <option value="true" selected="@(ilan.Aktif ? "selected" : null)">Aktif</option>
+                            <option value="false" selected="@(!ilan.Aktif ? "selected" : null)">Pasif</option>
+                        </select>
+                        <div style="display:flex; gap:10px; margin-top:5px;">
+                            <button class="btn-save" onclick="ilanGuncelle(@ilan.Id)">Kaydet</button>
+                            <button class="btn-save" style="background:#666" onclick="hideIlanEdit(@ilan.Id)">İptal</button>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div style="text-align: center; padding: 50px; color: #888;">
+                    <h3>Henüz ilan vermediniz</h3>
+                    <p>İlk ilanınızı vermek için "Yeni İlan Ver" butonuna tıklayın.</p>
+                </div>
+            }
+        </div>
+
+        <!-- Aldığım Teklifler Bölümü -->
+        <div id="aldigim-teklifler" class="content-section">
+            <h2 class="section-title">Aldığım Teklifler</h2>
+            
+            @foreach (var teklif in aldigimTeklifler)
+            {
+                <div class="teklif-card" data-teklif-id="@teklif.Id">
+                    <div class="teklif-header">
+                        <div class="teklif-freelancer">@teklif.FreelancerAdi</div>
+                        <span class="teklif-status @teklif.Durum.ToLower()">@teklif.Durum</span>
+                    </div>
+
+                    @if (teklif.IsIlan != null)
+                    {
+                        <div class="ilan-bilgileri" style="margin-top: 15px; margin-bottom: 15px; padding-top: 15px; border-top: 1px solid rgba(167, 205, 138, 0.2);">
+                            <h5 style="margin-bottom: 5px; color: #ccc; font-size: 0.9rem;">Teklif Verilen İlan</h5>
+                            <p style="font-size: 1.1rem; color: rgb(167, 205, 138); margin-bottom: 5px; font-weight: bold;">@teklif.IsIlan.Baslik</p>
+                            <p style="color: #aaa; margin-bottom: 0;"><strong>Kategori:</strong> @teklif.IsIlan.Kategori</p>
+                        </div>
+                    }
+
+                    <div class="job-details">
+                        <p>@teklif.Aciklama</p>
+                    </div>
+                    <div class="job-meta">
+                        <div class="teklif-price">₺@teklif.TeklifFiyat.ToString("N0")</div>
+                        <div class="job-date">📅 @teklif.Tarih.ToString("dd.MM.yyyy")</div>
+                    </div>
+                    @if (teklif.Durum == "Beklemede")
+                    {
+                        <div class="teklif-actions">
+                            <button class="btn-accept" onclick="teklifKabul(@teklif.Id)">Kabul Et</button>
+                            <button class="btn-reject" onclick="teklifRed(@teklif.Id)">Reddet</button>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Profil Bölümü -->
+        <div id="profil" class="content-section">
+            <h2 class="section-title">Profil Bilgileri</h2>
+            
+            <div class="profile-form">
+                <div class="form-group">
+                    <label class="form-label">Ad</label>
+                    <input type="text" class="form-control" id="ad" value="@kullaniciBilgileri.Ad">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Soyad</label>
+                    <input type="text" class="form-control" id="soyad" value="@kullaniciBilgileri.Soyad">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Kullanıcı Adı</label>
+                    <input type="text" class="form-control" id="kullaniciAdi" value="@kullaniciBilgileri.KullaniciAdi">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">E-posta</label>
+                    <input type="email" class="form-control" id="email" value="@kullaniciBilgileri.Email">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Yeni Şifre</label>
+                    <input type="password" class="form-control" id="yeniSifre" placeholder="Değiştirmek istemiyorsanız boş bırakın">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Şifre Tekrar</label>
+                    <input type="password" class="form-control" id="sifreTekrar" placeholder="Yeni şifrenizi tekrar girin">
+                </div>
+                
+                <button class="btn-save" onclick="saveProfile()">Değişiklikleri Kaydet</button>
+            </div>
+        </div>
+
+        <!-- Bakiye Bölümü -->
+        <div id="bakiye" class="content-section">
+            <h2 class="section-title">Bakiye</h2>
+            
+            <div class="balance-card">
+                <div class="balance-amount">₺@bakiye.ToString("N2")</div>
+                <div class="balance-label">Mevcut Bakiye</div>
+                
+                <div class="balance-actions">
+                    <button class="btn-balance btn-deposit" onclick="showDepositModal()">Para Yükle</button>
+                    <button class="btn-balance btn-withdraw" onclick="showWithdrawModal()">Para Çek</button>
+                </div>
+            </div>
+            
+            <!-- Para Yükleme Modal -->
+            <div id="depositModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000;">
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #2a2a2a; padding: 30px; border-radius: 15px; min-width: 300px;">
+                    <h3 style="color: rgb(167, 205, 138); margin-bottom: 20px;">Para Yükle</h3>
+                    <input type="number" id="depositAmount" placeholder="Miktar girin" class="form-control" style="margin-bottom: 20px;">
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="closeModal('depositModal')" class="btn-save" style="background: #666;">İptal</button>
+                        <button onclick="depositMoney()" class="btn-save">Yükle</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Para Çekme Modal -->
+            <div id="withdrawModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000;">
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #2a2a2a; padding: 30px; border-radius: 15px; min-width: 300px;">
+                    <h3 style="color: rgb(167, 205, 138); margin-bottom: 20px;">Para Çek</h3>
+                    <input type="number" id="withdrawAmount" placeholder="Miktar girin" class="form-control" style="margin-bottom: 20px;">
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="closeModal('withdrawModal')" class="btn-save" style="background: #666;">İptal</button>
+                        <button onclick="withdrawMoney()" class="btn-save">Çek</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showSection(sectionId) {
+        // Tüm bölümleri gizle
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        
+        // Tüm menü öğelerini pasif yap
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        
+        // Seçilen bölümü göster
+        document.getElementById(sectionId).classList.add('active');
+        
+        // Seçilen menü öğesini aktif yap
+        event.target.classList.add('active');
+    }
+
+    function showIlanForm() {
+        document.getElementById('ilanForm').style.display = 'block';
+    }
+
+    function hideIlanForm() {
+        document.getElementById('ilanForm').style.display = 'none';
+        // Formu temizle
+        document.getElementById('ilanBaslik').value = '';
+        document.getElementById('ilanKategori').value = '';
+        document.getElementById('ilanAciklama').value = '';
+        document.getElementById('ilanKonum').value = '';
+        document.getElementById('ilanFiyat').value = '';
+    }
+
+    function ilanVer() {
+        const baslik = document.getElementById('ilanBaslik').value;
+        const kategori = document.getElementById('ilanKategori').value;
+        const aciklama = document.getElementById('ilanAciklama').value;
+        const konum = document.getElementById('ilanKonum').value;
+        const fiyat = document.getElementById('ilanFiyat').value;
+        
+        if (!baslik || !kategori || !aciklama || !konum || !fiyat) {
+            alert('Lütfen tüm alanları doldurun!');
+            return;
+        }
+        
+        const formData = {
+            baslik: baslik,
+            kategori: kategori,
+            aciklama: aciklama,
+            konum: konum,
+            fiyat: parseFloat(fiyat)
+        };
+        
+        fetch('/Panel/IlanVer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                hideIlanForm();
+                location.reload(); // Sayfayı yenile
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Bir hata oluştu. Lütfen tekrar deneyin.');
+        });
+    }
+
+    function teklifKabul(teklifId) {
+        if (confirm('Bu teklifi kabul etmek istediğinizden emin misiniz?')) {
+            fetch('/Panel/TeklifDurumGuncelle', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    TeklifId: teklifId,
+                    Durum: 'Kabul'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Bir hata oluştu. Lütfen tekrar deneyin.');
+            });
+        }
+    }
+
+    function teklifRed(teklifId) {
+        if (confirm('Bu teklifi reddetmek istediğinizden emin misiniz?')) {
+            fetch('/Panel/TeklifDurumGuncelle', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    TeklifId: teklifId,
+                    Durum: 'Red'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Bir hata oluştu. Lütfen tekrar deneyin.');
+            });
+        }
+    }
+
+    function saveProfile() {
+        const ad = document.getElementById('ad').value;
+        const soyad = document.getElementById('soyad').value;
+        const kullaniciAdi = document.getElementById('kullaniciAdi').value;
+        const email = document.getElementById('email').value;
+        const yeniSifre = document.getElementById('yeniSifre').value;
+        const sifreTekrar = document.getElementById('sifreTekrar').value;
+        
+        if (yeniSifre && yeniSifre !== sifreTekrar) {
+            alert('Şifreler eşleşmiyor!');
+            return;
+        }
+        
+        const formData = {
+            id: @(kullaniciBilgileri.Id),
+            ad: ad,
+            soyad: soyad,
+            email: email,
+            sifre: yeniSifre || null
+        };
+        
+        fetch('/Panel/ProfilGuncelle', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload(); // Sayfayı yenile
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Bir hata oluştu. Lütfen tekrar deneyin.');
+        });
+    }
+
+    function showDepositModal() {
+        document.getElementById('depositModal').style.display = 'block';
+    }
+
+    function showWithdrawModal() {
+        document.getElementById('withdrawModal').style.display = 'block';
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    function depositMoney() {
+        const amount = document.getElementById('depositAmount').value;
+        if (amount && amount > 0) {
+            alert('₺' + amount + ' yüklendi!');
+            closeModal('depositModal');
+            document.getElementById('depositAmount').value = '';
+        } else {
+            alert('Geçerli bir miktar girin!');
+        }
+    }
+
+    function withdrawMoney() {
+        const amount = document.getElementById('withdrawAmount').value;
+        if (amount && amount > 0) {
+            alert('₺' + amount + ' çekildi!');
+            closeModal('withdrawModal');
+            document.getElementById('withdrawAmount').value = '';
+        } else {
+            alert('Geçerli bir miktar girin!');
+        }
+    }
+
+    // Modal dışına tıklandığında kapat
+    window.onclick = function(event) {
+        if (event.target.id === 'depositModal' || event.target.id === 'withdrawModal') {
+            event.target.style.display = 'none';
+        }
+    }
+
+    function ilanSil(id) {
+        if (!confirm('İlanı silmek istediğinize emin misiniz?')) return;
+        fetch('/Panel/IlanSil', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(id)
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(e => { alert('Bir hata oluştu.'); });
+    }
+
+    function showIlanEdit(id, baslik, aciklama, kategori, konum, fiyat, aktif) {
+        document.getElementById('ilanEdit_' + id).style.display = 'block';
+        document.getElementById('editIlanBaslik_' + id).value = baslik;
+        document.getElementById('editIlanAciklama_' + id).value = aciklama;
+        document.getElementById('editIlanKategori_' + id).value = kategori;
+        document.getElementById('editIlanKonum_' + id).value = konum;
+        document.getElementById('editIlanFiyat_' + id).value = fiyat;
+        document.getElementById('editIlanAktif_' + id).value = aktif === true || aktif === "true" ? "true" : "false";
+    }
+
+    function hideIlanEdit(id) {
+        document.getElementById('ilanEdit_' + id).style.display = 'none';
+    }
+
+    function ilanGuncelle(id) {
+        var baslik = document.getElementById('editIlanBaslik_' + id).value;
+        var aciklama = document.getElementById('editIlanAciklama_' + id).value;
+        var kategori = document.getElementById('editIlanKategori_' + id).value;
+        var konum = document.getElementById('editIlanKonum_' + id).value;
+        var fiyat = document.getElementById('editIlanFiyat_' + id).value;
+        var aktif = document.getElementById('editIlanAktif_' + id).value === 'true';
+        if (!baslik || !aciklama || !kategori || !konum || !fiyat) {
+            alert('Tüm alanları doldurun!');
+            return;
+        }
+        fetch('/Panel/IlanGuncelle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ Id: id, Baslik: baslik, Aciklama: aciklama, Kategori: kategori, Konum: konum, Fiyat: fiyat, Aktif: aktif })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(e => { alert('Bir hata oluştu.'); });
+    }
+</script> 

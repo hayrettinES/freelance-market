@@ -1,0 +1,348 @@
+@model FreelanceMarket.Models.Kullanici
+
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+@{
+    // Kullanıcı bilgilerini geçici olarak saklamak için
+    var kullaniciBilgileri = new Dictionary<string, string>();
+    if (TempData["KullaniciBilgileri"] != null)
+    {
+        kullaniciBilgileri = (Dictionary<string, string>)TempData["KullaniciBilgileri"];
+    }
+}
+
+<style>
+    body {
+        background: #1a1a1a;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .wave-bg {
+        position: fixed;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, 
+rgb(171, 234, 216) 0%,
+rgb(132, 117, 159) 25%,
+rgb(98, 79, 92) 50%,
+rgb(175, 231, 219) 75%,
+rgb(109, 157, 25) 100%
+        );
+        transform-origin: center;
+        transition: transform 0.5s linear;
+        z-index: -1;
+    }
+
+    .logo-text {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 3.5rem;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 2rem;
+        color: #fff;
+        text-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff;
+    }
+
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.3);
+        color: #fff;
+        box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.1);
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, #2c3e50, #3498db);
+        border: none;
+        transition: all 0.5s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(45deg, #3498db, #2c3e50);
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(52, 152, 219, 0.5);
+    }
+
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+        transform: scale(0);
+        transition: transform 0.5s ease;
+    }
+
+    .btn-primary:hover::before {
+        transform: scale(1);
+    }
+
+    a {
+        color: #3498db;
+        transition: all 0.3s ease;
+    }
+
+    a:hover {
+        color: #2980b9;
+        text-decoration: none;
+    }
+
+    .service-options {
+        display: none;
+        margin-top: 15px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .service-options.show {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .form-check {
+        margin-bottom: 10px;
+    }
+
+    .form-check-input {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .form-check-input:checked {
+        background-color: #3498db;
+        border-color: #3498db;
+    }
+
+    .form-check-label {
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .kategori-select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        margin-top: 10px;
+    }
+
+    .kategori-select option {
+        background: #2c2c2c;
+        color: #fff;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="wave-bg"></div>
+
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-md-6 col-lg-4">
+            <h1 class="logo-text">İŞLİKÇİM</h1>
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">Kayıt Ol</h2>
+                    <form id="registerForm">
+                        <div class="form-group mb-3">
+                            <label asp-for="Ad" class="form-label">Ad</label>
+                            <input asp-for="Ad" class="form-control" placeholder="Adınızı giriniz" />
+                            <span asp-validation-for="Ad" class="text-danger"></span>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label asp-for="Soyad" class="form-label">Soyad</label>
+                            <input asp-for="Soyad" class="form-control" placeholder="Soyadınızı giriniz" />
+                            <span asp-validation-for="Soyad" class="text-danger"></span>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label asp-for="Email" class="form-label">E-posta</label>
+                            <input asp-for="Email" class="form-control" placeholder="E-posta adresinizi giriniz" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label asp-for="Sifre" class="form-label">Şifre</label>
+                            <input asp-for="Sifre" type="password" class="form-control" placeholder="Şifrenizi giriniz" />
+                            <span asp-validation-for="Sifre" class="text-danger"></span>
+                        </div>
+                        <div class="form-group mb-4">
+                            <label asp-for="SifreTekrar" class="form-label">Şifre Tekrar</label>
+                            <input asp-for="SifreTekrar" type="password" class="form-control" placeholder="Şifrenizi tekrar giriniz" />
+                            <span asp-validation-for="SifreTekrar" class="text-danger"></span>
+                        </div>
+
+                        <!-- Hizmet Seçimi -->
+                        <div class="form-group mb-3">
+                            <label class="form-label">Ne ile ilgileniyorsunuz?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="hizmetTipi" id="hizmetVer" value="HizmetVer">
+                                <label class="form-check-label" for="hizmetVer">
+                                    Hizmet Veriyorum
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="hizmetTipi" id="hizmetAl" value="HizmetAl">
+                                <label class="form-check-label" for="hizmetAl">
+                                    Hizmet Alıyorum
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Kategori Seçimi -->
+                        <div class="service-options" id="kategoriOptions">
+                            <label class="form-label">İlgilendiğiniz Kategori</label>
+                            <select class="kategori-select" id="kategoriSelect">
+                                <option value="">Kategori seçiniz</option>
+                                <option value="Boyacılık">Boyacılık</option>
+                                <option value="Yazılım">Yazılım</option>
+                                <option value="Aşçılık">Aşçılık</option>
+                                <option value="Temizlik">Temizlik</option>
+                                <option value="Nakliyat">Nakliyat</option>
+                                <option value="Bahçe Bakımı">Bahçe Bakımı</option>
+                                <option value="Elektrik">Elektrik</option>
+                                <option value="Su Tesisatı">Su Tesisatı</option>
+                                <option value="Diğer">Diğer</option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Kayıt Ol</button>
+                        </div>
+                    </form>
+                    <div class="text-center mt-4">
+                        <p class="mb-0">Zaten hesabınız var mı? <a asp-action="Giris" asp-controller="Hesap" class="text-decoration-none">Giriş Yap</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function rotateBackground() {
+            const waveBg = document.querySelector('.wave-bg');
+            let rotation = 0;
+            
+            setInterval(() => {
+                rotation += 1;
+                waveBg.style.transform = `rotate(${rotation}deg)`;
+            }, 50);
+        }
+
+        document.addEventListener('DOMContentLoaded', rotateBackground);
+
+        // Hizmet tipi seçimi
+        document.querySelectorAll('input[name="hizmetTipi"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const kategoriOptions = document.getElementById('kategoriOptions');
+                if (this.checked) {
+                    kategoriOptions.classList.add('show');
+                }
+            });
+        });
+
+        // Form submit işlemi
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const ad = document.getElementById('Ad').value;
+            const soyad = document.getElementById('Soyad').value;
+            const email = document.getElementById('Email').value;
+            const sifre = document.getElementById('Sifre').value;
+            const sifreTekrar = document.getElementById('SifreTekrar').value;
+            const hizmetTipi = document.querySelector('input[name="hizmetTipi"]:checked')?.value;
+            const kategori = document.getElementById('kategoriSelect').value;
+
+            if (!ad || !soyad || !email || !sifre || !sifreTekrar) {
+                alert('Tüm alanları doldurunuz.');
+                return;
+            }
+
+            if (!hizmetTipi) {
+                alert('Hizmet tipini seçiniz.');
+                return;
+            }
+
+            if (!kategori) {
+                alert('Kategori seçiniz.');
+                return;
+            }
+
+            if (sifre !== sifreTekrar) {
+                alert('Şifreler eşleşmiyor.');
+                return;
+            }
+
+            const formData = {
+                ad: ad,
+                soyad: soyad,
+                email: email,
+                sifre: sifre,
+                sifreTekrar: sifreTekrar,
+                hizmetTipi: hizmetTipi,
+                kategori: kategori
+            };
+
+            fetch('/Hesap/Kayit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    window.location.href = data.redirectUrl;
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Bir hata oluştu. Lütfen tekrar deneyin.');
+            });
+        });
+    </script>
+}

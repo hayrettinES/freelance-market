@@ -1,0 +1,188 @@
+@model FreelanceMarket.Models.Kullanici
+
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<style>
+    body {
+        background: #1a1a1a;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .wave-bg {
+        position: fixed;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, 
+            rgb(171, 234, 216) 0%,
+            rgb(132, 117, 159) 25%,
+            rgb(98, 79, 92) 50%,
+            rgb(175, 231, 219) 75%,
+            rgb(109, 157, 25) 100%
+        );
+        transform-origin: center;
+        transition: transform 0.5s linear;
+        z-index: -1;
+    }
+
+    .logo-text {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 3.5rem;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 2rem;
+        color: #fff;
+        text-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff;
+    }
+
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.3);
+        color: #fff;
+        box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.1);
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, #2c3e50, #3498db);
+        border: none;
+        transition: all 0.5s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(45deg, #3498db, #2c3e50);
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(52, 152, 219, 0.5);
+    }
+
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+        transform: scale(0);
+        transition: transform 0.5s ease;
+    }
+
+    .btn-primary:hover::before {
+        transform: scale(1);
+    }
+
+    a {
+        color: #3498db;
+        transition: all 0.3s ease;
+    }
+
+    a:hover {
+        color: #2980b9;
+        text-decoration: none;
+    }
+</style>
+
+<div class="wave-bg"></div>
+
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-md-6 col-lg-4">
+            <h1 class="logo-text">İŞLİKÇİM</h1>
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">Giriş Yap</h2>
+                    <form id="loginForm">
+                        <div class="form-group mb-3">
+                            <label asp-for="Email" class="form-label">E-posta</label>
+                            <input asp-for="Email" class="form-control" placeholder="E-posta adresinizi giriniz" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="form-group mb-4">
+                            <label asp-for="Sifre" class="form-label">Şifre</label>
+                            <input asp-for="Sifre" type="password" class="form-control" placeholder="Şifrenizi giriniz" />
+                            <span asp-validation-for="Sifre" class="text-danger"></span>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Giriş Yap</button>
+                        </div>
+                    </form>
+                    <div class="text-center mt-4">
+                        <p class="mb-0">Hesabınız yok mu? <a asp-action="Kayit" asp-controller="Hesap" class="text-decoration-none">Kayıt Ol</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function rotateBackground() {
+            const waveBg = document.querySelector('.wave-bg');
+            let rotation = 0;
+            
+            setInterval(() => {
+                rotation += 1;
+                waveBg.style.transform = `rotate(${rotation}deg)`;
+            }, 50);
+        }
+
+        document.addEventListener('DOMContentLoaded', rotateBackground);
+
+        // Form submit işlemi
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                email: document.getElementById('Email').value,
+                sifre: document.getElementById('Sifre').value
+            };
+
+            fetch('/Hesap/GirisPost', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Başarılı giriş - kullanıcının tipine göre yönlendir
+                    window.location.href = data.redirectUrl;
+                } else {
+                    // Hata mesajını göster
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Bir hata oluştu. Lütfen tekrar deneyin.');
+            });
+        });
+    </script>
+}
